@@ -1,0 +1,21 @@
+{
+  "name": "hotel-rate-comparator",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:temporal": "temporal server start-dev",
+    "dev:server": "npm run dev -w backend",
+    "dev:worker": "npm run worker -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev": "concurrently -n worker,api,web -c cyan,green,magenta \"npm:dev:worker\" \"npm:dev:server\" \"npm:dev:frontend\"",
+    "test": "npm test -w backend",
+    "typecheck": "npm run typecheck -w backend",
+    "build": "npm run build -w frontend && npm run typecheck -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
