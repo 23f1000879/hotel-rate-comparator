@@ -28,7 +28,7 @@ export async function searchHotelsWorkflow(input: SearchInput): Promise<SearchRe
   const perAttempt = input.supplierTimeoutMs ?? 5000;
   const { fetchSupplierHotels } = proxyActivities<Activities>({
     startToCloseTimeout: perAttempt, // a supplier slower than this is treated as failed
-    scheduleToCloseTimeout: perAttempt + Math.min(perAttempt, 2500), // overall cap incl. retries
+    scheduleToCloseTimeout: perAttempt, // overall cap incl. retries: a slow supplier is dropped at 5s, not retried
     heartbeatTimeout: '10s', // lets cancellation reach a running activity
     retry: { maximumAttempts: 3, initialInterval: '200ms', backoffCoefficient: 2 },
   });

@@ -25,8 +25,10 @@ Browser ──► Express API ──starts──► Temporal workflow ──► 
 
 Install the Temporal CLI if you don't have it: Windows `winget install Temporal.TemporalCLI` · macOS `brew install temporal` · other: https://docs.temporal.io/cli (restart your terminal afterwards).
 
-### 2. Install dependencies
+### 2. Get the code and install dependencies
 ```
+git clone https://github.com/23f1000879/hotel-rate-comparator.git
+cd hotel-rate-comparator
 npm install
 ```
 
@@ -73,7 +75,7 @@ Run from the repository root.
 1. The form calls `POST /api/search-hotels`.
 2. The API starts the `searchHotelsWorkflow` on Temporal and waits for its result.
 3. The workflow runs two activities **at the same time**, one per supplier.
-4. Each activity has a **5 second timeout per attempt** and **up to 3 attempts** (200 ms, then 400 ms backoff), with a total cap of about 7.5 s so a hung supplier can't stall the search.
+4. Each activity has a **5 second timeout per attempt** and **up to 3 attempts** (200 ms, then 400 ms backoff), with a total cap of **5 s** per supplier. A supplier that is still silent at 5 s is cancelled and the search carries on with the other one; quick errors (HTTP 500/503) are retried within that window.
 5. A failed supplier never breaks the search while the other still answers. Only if **both** fail does the search fail.
 6. Results are merged into up to **4 distinct hotels**, cheapest first. Each hotel shows both suppliers' prices.
 
